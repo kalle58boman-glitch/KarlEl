@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f1b24">
+<meta name="application-name" content="Karlel">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Karlel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Karlel – saklig app för elinstallatören, som en märkskylt i en elcentral
+   IDEA: kabelns färgkod (brun/svart/grå, blå N, gulgrön PE) som visuellt system
+   PICTURE: stort live-resultat (Zs mot Zs max, mätare) direkt under inmatningen
+   COLOUR and TYPE: vit/grafit grund, N-blå accent, PE-gulgrön/röd för godkänt/ej; Barlow
+   LAYOUT: en kolumn på mobil, två på bred skärm; flikar överst */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f2,#12181d);--card:light-dark(#fff,#1b242b);--ink:light-dark(#16202a,#e8ecee);--mut:light-dark(#5d6973,#9aa7b0);--line:light-dark(#dde1e3,#2c3740);--blue:light-dark(#1559b8,#6aa6ff);--ok:light-dark(#2f7d1f,#7fd35f);--okbg:light-dark(#eaf6e2,#1d3317);--bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fdeceb,#3a1b19);--warn:light-dark(#8a5a00,#f2c14e)}
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#f4f5f2;--card:#fff;--ink:#16202a;--mut:#5d6973;--line:#dde1e3;--blue:#1559b8;--ok:#2f7d1f;--okbg:#eaf6e2;--bad:#b3261e;--badbg:#fdeceb;--warn:#8a5a00}
+@media(prefers-color-scheme:dark){:root{--bg:#12181d;--card:#1b242b;--ink:#e8ecee;--mut:#9aa7b0;--line:#2c3740;--blue:#6aa6ff;--ok:#7fd35f;--okbg:#1d3317;--bad:#ff8a80;--badbg:#3a1b19;--warn:#f2c14e}}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+header{background:#0f1b24;color:#fff;padding:14px max(4vw,16px) 0;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:12px;padding-bottom:12px}.brand svg{width:44px;height:44px;flex:none;filter:drop-shadow(0 4px 10px rgba(43,123,240,.45))}
+.code{display:flex;height:5px;margin:0 calc(-1*max(4vw,16px))}.code i{flex:1}
+h1{letter-spacing:.2px;font:700 28px/1 'Barlow Semi Condensed',Barlow,sans-serif;margin:0 0 2px}
+.sub{font-size:13px;color:#9fb1bd;margin:2px 0 0}
+nav{display:flex;gap:4px;position:fixed;left:0;right:0;bottom:0;z-index:6;background:#0f1b24;padding:4px 8px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.25)}
+@media(min-width:860px){nav{position:static;box-shadow:none;padding:0;background:none;max-width:1100px;margin:14px auto 0;padding:0 max(4vw,12px)}}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;color:#8ea2b0;font:600 13px Barlow,sans-serif;padding:8px 4px;border-radius:12px;min-height:56px;cursor:pointer;transition:background .2s,color .2s}
+nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-selected=true]{color:#fff;background:rgba(106,166,255,.18)}
+@media(min-width:860px){nav button{flex-direction:row;justify-content:center;gap:8px;font-size:15px;min-height:46px;border-radius:10px 10px 0 0}}
+@media(prefers-reduced-motion:reduce){nav button{transition:none}}
+main{max-width:1100px;margin:0 auto;padding:16px max(4vw,12px) calc(96px + env(safe-area-inset-bottom))}
+@media(min-width:860px){main{padding-bottom:40px}}
+section[hidden]{display:none}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:860px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.res{position:sticky;top:120px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 1px 2px rgba(15,27,36,.05),0 8px 24px rgba(15,27,36,.06)}
+.res .verdict{animation:pop .25s ease-out}@keyframes pop{from{transform:scale(.98);opacity:.6}}@media(prefers-reduced-motion:reduce){.res .verdict{animation:none}}
+footer{text-align:center;font-size:13px;color:var(--mut);margin-top:24px}
+h2{font:700 18px/1.2 'Barlow Semi Condensed',sans-serif;margin:0 0 12px}
+h3{font-size:15px;margin:16px 0 8px;color:var(--mut);font-weight:600}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px}
+label{display:block;font-size:14px;font-weight:500;color:var(--mut)}
+input,select{width:100%;font:16px Barlow,sans-serif;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;margin-top:3px}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.full{grid-column:1/-1}
+.big{font:700 clamp(34px,9vw,48px)/1 'Barlow Semi Condensed',sans-serif;white-space:nowrap}
+.verdict{border-radius:12px;padding:16px;margin-bottom:16px}
+.verdict.ok{background:var(--okbg);color:var(--ok)}.verdict.bad{background:var(--badbg);color:var(--bad)}
+.verdict p{margin:4px 0 0;color:var(--ink);font-size:15px}
+.meter{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:10px 0 4px}
+.meter b{display:block;height:100%;border-radius:6px}
+dl{display:grid;grid-template-columns:auto auto;gap:6px 12px;margin:0}
+dt{color:var(--mut)}dd{margin:0;text-align:right;font-weight:600;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mut);font-weight:600}
+tr.pick td{background:var(--okbg);font-weight:700}
+td.x{color:var(--bad)}td.v{color:var(--ok)}
+.scroll{overflow-x:auto}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+.warn{color:var(--warn)}
+button.act{background:var(--blue);color:#fff;border:0;border-radius:8px;font:600 15px Barlow,sans-serif;padding:10px 14px;min-height:44px;cursor:pointer;margin-top:12px}
+button.ghost{background:none;color:var(--blue);border:1px solid var(--line)}
+.ia input{padding:6px;min-height:38px;width:80px;text-align:right;margin:0}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:32px}
+@media(min-width:860px){nav button{color:var(--mut)}nav button[aria-selected=true]{color:var(--blue);background:var(--card)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b7bf0"/><stop offset="1" stop-color="#0f3f8f"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#lg)"/><path d="M36 8 18 36h12l-4 20 20-30H34l2-18z" fill="#fff"/><path d="M36 8 18 36h12l-1 5 17-15H34z" fill="#dbe8ff"/></svg><div><h1>Karlel</h1><p class="sub">Elberäkningar enligt SS 436 40 00</p></div></div>
+  <div class="code"><i style="background:#7a4a2a"></i><i style="background:#111"></i><i style="background:#8d9499"></i><i style="background:#2b6cd4"></i><i style="background:linear-gradient(90deg,#3a9a2a 50%,#f2d21b 50%);background-size:16px 100%"></i></div>
+</header>
+<nav role="tablist">
+    <button role="tab" data-t="utl" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Utlösning</button>
+    <button role="tab" data-t="dim" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2"/></svg>Dimensionering</button>
+    <button role="tab" data-t="tab" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>Tabeller</button>
+  </nav>
+
+<main>
+<!-- UTLÖSNING -->
+<section id="utl">
+<div class="grid">
+ <div class="card">
+  <h2>Automatisk frånkoppling, TN-system</h2>
+  <div class="row">
+   <label>Skydd<select id="u_typ"></select></label>
+   <label>Märkström In (A)<select id="u_in"></select></label>
+   <label class="full">Krav på frånkopplingstid<select id="u_t">
+     <option value="auto">Automatiskt (≤32 A slutledning: 0,4 s, annars 5 s)</option>
+     <option value="0.4">0,4 s – slutledning ≤ 32 A</option>
+     <option value="5">5 s – huvudledning / slutledning &gt; 32 A</option></select></label>
+   <label>U0 (V)<input id="u_u0" type="number" inputmode="decimal" value="230"></label>
+   <label>Matning anges som<select id="u_fm"><option value="z">Zför (Ω)</option><option value="ik">Ik1 i matningspunkt (A)</option></select></label>
+   <label class="full" id="u_flab">Impedans före ledningen, Zför (Ω)<input id="u_f" type="number" inputmode="decimal" value="0.30" step="0.01"></label>
+  </div>
+  <h3>Ledning</h3>
+  <div class="row">
+   <label>Material<select id="u_mat"><option>Cu</option><option>Al</option></select></label>
+   <label>Isolering<select id="u_iso"><option value="pvc">PVC (70 °C)</option><option value="pex">PEX/XLPE (90 °C)</option></select></label>
+   <label>Fasledare (mm²)<select id="u_af"></select></label>
+   <label>PE/PEN (mm²)<select id="u_ape"></select></label>
+   <label class="full">Längd (m)<input id="u_l" type="number" inputmode="decimal" value="40"></label>
+  </div>
+  <details><summary>Beräkningsfaktorer</summary>
+   <div class="row" style="margin-top:8px">
+    <label>Spänningsfaktor c<input id="u_c" type="number" step="0.01" value="0.95" inputmode="decimal"></label>
+    <label>Resistansfaktor kabel<input id="u_k" type="number" step="0.05" value="1.5" inputmode="decimal"></label>
+    <label class="full">Reaktans per ledare (mΩ/m)<input id="u_x" type="number" step="0.01" value="0.08" inputmode="decimal"></label>
+   </div>
+   <p class="note">c = 0,95 ger lägsta felström. Resistansfaktor 1,5 tar höjd för att ledaren blir varm vid felet (1,0 = 20 °C). Zs räknas som Zför + kabelns R och X adderade direkt, vilket ger marginal.</p>
+  </details>
+ </div>
+ <div class="card res" id="u_res"></div>
+</div>
+</section>
+
+<!-- DIMENSIONERING -->
+<section id="dim" hidden>
+<div class="grid">
+ <div class="card">
+  <h2>Kabeldimensionering, koppar</h2>
+  <div class="row">
+   <label>Belastningsström Ib (A)<input id="d_ib" type="number" inputmode="decimal" value="14"></label>
+   <label>System<select id="d_ph"><option value="1">1-fas 230 V</option><option value="3" selected>3-fas 400 V</option></select></label>
+   <label>Skydd<select id="d_typ"></select></label>
+   <label>Märkström In<select id="d_in"></select></label>
+   <label>Isolering<select id="d_iso"><option value="pvc">PVC (70 °C)</option><option value="pex">PEX/XLPE (90 °C)</option></select></label>
+   <label>Förläggningssätt<select id="d_met">
+     <option value="0">A1 – ledare i rör i isolerad vägg</option>
+     <option value="1">A2 – kabel i rör i isolerad vägg</option>
+     <option value="2">B1 – ledare i rör på vägg</option>
+     <option value="3">B2 – kabel i rör på vägg</option>
+     <option value="4" selected>C – kabel direkt på vägg</option>
+     <option value="5">D1 – kabel i rör i mark</option></select></label>
+   <label>Omgivningstemp. (°C)<select id="d_temp"></select></label>
+   <label>Grupperade kretsar<select id="d_n"></select></label>
+   <label class="full">Gruppering<select id="d_g"><option value="0">Buntade, i luft / på yta</option><option value="1">Ett lager på vägg/golv</option><option value="2">Ett lager på perforerad kabelstege</option></select></label>
+  </div>
+  <h3>Spänningsfall</h3>
+  <div class="row">
+   <label>Längd (m)<input id="d_l" type="number" inputmode="decimal" value="40"></label>
+   <label>cos φ<input id="d_cos" type="number" step="0.05" value="0.9" inputmode="decimal"></label>
+   <label class="full">Högsta spänningsfall (%)<input id="d_du" type="number" step="0.5" value="4" inputmode="decimal"></label>
+  </div>
+  <p class="note">Strömvärdena följer tabellerna för belastningsförmåga (B.52) med 30 °C i luft och 20 °C i mark. Mark räknas med termisk resistivitet 2,5 K·m/W. Kontrollera mot den utgåva av standarden som gäller för dig.</p>
+ </div>
+ <div class="card res" id="d_res"></div>
+</div>
+</section>
+
+<!-- TABELLER -->
+<section id="tab" hidden>
+<div class="grid">
+ <div class="card">
+  <h2>Utlösningsström Ia, säkring gG</h2>
+  <p class="note" style="margin-top:0">Ia är den ström som ger frånkoppling inom tiden. Värdena är referensvärden från gränskurvorna och går att ändra. Ändringarna sparas i den här webbläsaren. Kontrollera mot tillverkarens tid/ström-kurva.</p>
+  <div class="scroll"><table class="ia" id="iatab"></table></div>
+  <button class="act ghost" id="iareset">Återställ standardvärden</button>
+ </div>
+ <div class="card">
+  <h2>Dvärgbrytare (momentan utlösning)</h2>
+  <table><tr><th>Karakteristik</th><th>Ia</th></tr><tr><td>B</td><td>5 × In</td></tr><tr><td>C</td><td>10 × In</td></tr><tr><td>D</td><td>20 × In</td></tr></table>
+  <h2 style="margin-top:20px">Villkor som kontrolleras</h2>
+  <dl style="grid-template-columns:minmax(0,1fr)">
+   <dd style="text-align:left;white-space:normal">Zs · Ia ≤ U0 (411.4.4). Frånkopplingstiden ska vara 0,4 s för slutledningar ≤ 32 A och 5 s för övriga (TN, 230 V).</dd>
+   <dd style="text-align:left;white-space:normal">Ib ≤ In ≤ Iz och I2 ≤ 1,45 · Iz (433.1). I2 = 1,45·In för dvärgbrytare och 1,6·In för gG ≥ 16 A (1,9·In under 16 A).</dd>
+   <dd style="text-align:left;white-space:normal">PE vid fel, adiabatiskt: S ≥ Ik·√t / k (543.1.2).</dd>
+   <dd style="text-align:left;white-space:normal">Spänningsfall (525). Standarden rekommenderar som mest 4 %.</dd>
+  </dl>
+  <p class="note">Verktyget ersätter inte standarden. Den som utför och kontrollerar installationen ansvarar för att den följer gällande regler.</p>
+ </div>
+</div>
+</section>
+<footer>Karlel · version 1.0 · beräkningsstöd, ersätter inte SS 436 40 00</footer>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const AREAS=[1.5,2.5,4,6,10,16,25,35,50,70,95,120,150,185,240,300];
+const R20={Cu:[12.1,7.41,4.61,3.08,1.83,1.15,.727,.524,.387,.268,.193,.153,.124,.0991,.0754,.0601],
+ Al:[null,null,null,null,3.08,1.91,1.20,.868,.641,.443,.320,.253,.206,.164,.125,.100]}; // Ω/km, IEC 60228
+const KADI={Cu:{pvc:115,pex:143},Al:{pvc:76,pex:94}};
+// Belastningsförmåga Cu (A): [area][metod A1,A2,B1,B2,C,D1]
+const IZ={
+ pvc2:[[14.5,14,17.5,16.5,19.5,22],[19.5,18.5,24,23,27,29],[26,25,32,30,36,37],[34,32,41,38,46,46],[46,43,57,52,63,60],[61,57,76,69,85,78],[80,75,101,90,112,99],[99,92,125,111,138,119],[119,110,151,133,168,140],[151,139,192,168,213,173],[182,167,232,201,258,204],[210,192,269,232,299,231],[240,219,0,0,344,261],[273,248,0,0,392,292],[321,291,0,0,461,336],[367,334,0,0,530,379]],
+ pvc3:[[13.5,13,15.5,15,17.5,18],[18,17.5,21,20,24,24],[24,23,28,27,32,30],[31,29,36,34,41,38],[42,39,50,46,57,50],[56,52,68,62,76,64],[73,68,89,80,96,82],[89,83,110,99,119,98],[108,99,134,118,144,116],[136,125,171,149,184,143],[164,150,207,179,223,169],[188,172,239,206,259,192],[216,196,0,0,299,217],[245,223,0,0,341,243],[286,261,0,0,403,280],[328,298,0,0,464,316]],
+ pex2:[[19,18.5,23,22,24,25],[26,25,31,30,33,33],[35,33,42,40,45,43],[45,42,54,51,58,53],[61,57,75,69,80,71],[81,76,100,91,107,91],[106,99,133,119,138,116],[131,121,164,146,171,139],[158,145,198,175,209,164],[200,183,253,221,269,203],[241,220,306,265,328,239],[278,253,354,305,382,271],[318,290,0,0,441,306],[362,329,0,0,506,343],[424,386,0,0,599,395],[486,442,0,0,693,446]],
+ pex3:[[17,16.5,20,19.5,22,21],[23,22,28,26,30,28],[31,30,37,35,40,36],[40,38,48,44,52,44],[54,51,66,60,71,58],[73,68,88,80,96,75],[95,89,117,105,119,96],[117,109,144,128,147,115],[141,130,175,154,179,135],[179,164,222,194,229,167],[216,197,269,233,278,197],[249,227,312,268,322,223],[285,259,0,0,371,251],[324,295,0,0,424,281],[380,346,0,0,500,324],[435,396,0,0,576,365]]};
+const KT_AIR={pvc:{10:1.22,15:1.17,20:1.12,25:1.06,30:1,35:.94,40:.87,45:.79,50:.71,55:.61,60:.5},pex:{10:1.15,15:1.12,20:1.08,25:1.04,30:1,35:.96,40:.91,45:.87,50:.82,55:.76,60:.71}};
+const KT_GND={pvc:{10:1.1,15:1.05,20:1,25:.95,30:.89,35:.84,40:.77},pex:{10:1.07,15:1.04,20:1,25:.96,30:.93,35:.89,40:.85}};
+const KG=[[1,.8,.7,.65,.6,.57,.54,.52,.5,.5,.5,.45],[1,.85,.79,.75,.73,.72,.72,.71,.7,.7,.7,.7],[1,.88,.82,.77,.75,.73,.73,.72,.72,.72,.72,.72]];
+const NGR=[1,2,3,4,5,6,7,8,9,10,11,12];
+const TYPES={gG:'Säkring gG',B:'Dvärgbrytare B',C:'Dvärgbrytare C',D:'Dvärgbrytare D'};
+const IN_F=[6,10,16,20,25,32,35,40,50,63,80,100,125,160,200,250];
+const IN_M=[6,10,13,16,20,25,32,40,50,63];
+const IA_DEF={6:[47,28],10:[82,47],16:[107,65],20:[145,85],25:[180,110],32:[260,150],35:[295,173],40:[330,190],50:[425,250],63:[520,320],80:[null,425],100:[null,580],125:[null,715],160:[null,950],200:[null,1250],250:[null,1650]};
+let IA=JSON.parse(JSON.stringify(IA_DEF));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const sIA=store.get('karlel_ia');if(sIA)IA=Object.assign(IA,sIA);
+const f=(x,d=2)=>Number.isFinite(x)?x.toLocaleString('sv-SE',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
+const opts=(el,arr,lab=x=>x,sel)=>{el.innerHTML=arr.map(v=>`<option value="${v}"${v==sel?' selected':''}>${lab(v)}</option>`).join('')};
+const num=id=>parseFloat(String($(id).value).replace(',','.'));
+
+// flikar
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+function show(t){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+ ['utl','dim','tab'].forEach(s=>$(s).hidden=s!==t);store.set('karlel_tab',t);window.scrollTo(0,0)}
+
+// ---------- utlösning ----------
+opts($('u_typ'),Object.keys(TYPES),k=>TYPES[k],'gG');opts($('d_typ'),Object.keys(TYPES),k=>TYPES[k],'C');
+function inList(t){return t==='gG'?IN_F:IN_M}
+function fillIn(typ,el,sel){opts(el,inList(typ),v=>v+' A',sel)}
+fillIn('gG',$('u_in'),16);
+function fillAreas(){const m=$('u_mat').value,ok=AREAS.filter((a,i)=>R20[m][i]);
+ const af=$('u_af').value||2.5,ap=$('u_ape').value||2.5;opts($('u_af'),ok,a=>String(a).replace('.',','),af);opts($('u_ape'),ok,a=>String(a).replace('.',','),ap)}
+fillAreas();
+$('u_typ').onchange=()=>{fillIn($('u_typ').value,$('u_in'),16);calcU()};
+$('u_mat').onchange=()=>{fillAreas();calcU()};
+$('u_fm').onchange=()=>{const z=$('u_fm').value==='z';$('u_flab').firstChild.textContent=z?'Impedans före ledningen, Zför (Ω)':'Minsta Ik1 i matningspunkten (A)';$('u_f').value=z?'0.30':'800';calcU()};
+['u_in','u_t','u_u0','u_f','u_af','u_ape','u_l','u_iso','u_c','u_k','u_x'].forEach(id=>$(id).addEventListener('input',calcU));
+
+function iaFor(typ,In,t){if(typ==='gG'){const r=IA[In];if(!r)return null;return t<1?r[0]:r[1]}return In*{B:5,C:10,D:20}[typ]}
+function rOf(m,a){return R20[m][AREAS.indexOf(+a)]}
+function calcU(){
+ const typ=$('u_typ').value,In=+$('u_in').value,U0=num('u_u0'),c=num('u_c'),kr=num('u_k'),xm=num('u_x')/1000;
+ const m=$('u_mat').value,af=+$('u_af').value,ap=+$('u_ape').value,L=num('u_l');
+ let t=$('u_t').value==='auto'?(In<=32?0.4:5):+$('u_t').value;
+ const zf=$('u_fm').value==='z'?num('u_f'):U0/num('u_f');
+ const rk=(rOf(m,af)+rOf(m,ap))/1000*kr; // Ω/m slinga
+ const zk=L*(rk+2*xm),zs=zf+zk,ia=iaFor(typ,In,t);
+ const ik=c*U0/zs,zmax=ia?c*U0/ia:NaN,lmax=ia?(zmax-zf)/(rk+2*xm):NaN;
+ const ok=ia&&zs<=zmax,tAd=typ==='gG'?t:0.1;
+ const smin=ik*Math.sqrt(tAd)/KADI[m][$('u_iso').value];
+ const pct=ia?Math.min(100,zs/zmax*100):0;
+ let h='';
+ if(!ia){h=`<div class="verdict bad"><b>Ia saknas</b><p>Det finns inget Ia-värde för ${In} A och ${f(t,1)} s. Lägg in det under Tabeller.</p></div>`}
+ else h=`<div class="verdict ${ok?'ok':'bad'}"><div class="big">${ok?'Godkänt':'Ej godkänt'}</div>
+  <p>${ok?`Felströmmen ${f(ik,0)} A är större än Ia ${f(ia,0)} A. Skyddet kopplar ifrån inom ${f(t,1).replace(',0','')} s.`:`Felströmmen ${f(ik,0)} A når inte upp till Ia ${f(ia,0)} A. Öka arean, korta ledningen, välj lägre In eller en annan karakteristik. Annars krävs jordfelsbrytare eller kompletterande potentialutjämning.`}</p></div>`;
+ h+=`<dl><dt>Zs, beräknad</dt><dd>${f(zs,3)} Ω</dd><dt>Zs max (c·U0/Ia)</dt><dd>${f(zmax,3)} Ω</dd></dl>
+  <div class="meter" aria-label="Andel av Zs max"><b style="width:${pct}%;background:${ok?'var(--ok)':'var(--bad)'}"></b></div>
+  <p class="note" style="margin:0 0 12px">${f(pct,0)} % av tillåten slingimpedans</p>
+  <dl><dt>Ik1 min vid ledningens slut</dt><dd>${f(ik,0)} A</dd>
+  <dt>Ia (${TYPES[typ]}, ${In} A, ${f(t,1)} s)</dt><dd>${f(ia,0)} A</dd>
+  <dt>Zför</dt><dd>${f(zf,3)} Ω</dd><dt>Ledningens slinga</dt><dd>${f(zk,3)} Ω</dd>
+  <dt>Största längd</dt><dd class="${lmax<L?'warn':''}">${lmax>0?f(lmax,0)+' m':'Zför för hög'}</dd>
+  <dt>Minsta PE, adiabatiskt (t = ${tAd} s)</dt><dd class="${smin>ap?'warn':''}">${f(smin,1)} mm²</dd></dl>
+  ${smin>ap?'<p class="note warn">PE-ledarens area räcker inte vid den här felströmmen och tiden. Gör en mer noggrann kontroll med I²t från tillverkaren.</p>':''}
+  ${typ!=='gG'?'<p class="note">För dvärgbrytare räknas t = 0,1 s eftersom de löser ut momentant. Den exakta energin finns i tillverkarens I²t-data.</p>':''}`;
+ $('u_res').innerHTML=h;
+ store.set('karlel_u',['u_typ','u_in','u_t','u_u0','u_fm','u_f','u_mat','u_iso','u_af','u_ape','u_l','u_c','u_k','u_x'].map(i=>[i,$(i).value]));
+}
+
+// ---------- dimensionering ----------
+fillIn('C',$('d_in'),16);
+opts($('d_n'),NGR,n=>n===1?'1 (ingen gruppering)':n,1);
+function fillTemp(){const g=$('d_met').value==='5',tbl=(g?KT_GND:KT_AIR)[$('d_iso').value],cur=+$('d_temp').value;
+ const ks=Object.keys(tbl).map(Number);opts($('d_temp'),ks,v=>v+' °C',ks.includes(cur)?cur:(g?20:30))}
+fillTemp();
+$('d_typ').onchange=()=>{fillIn($('d_typ').value,$('d_in'),16);calcD()};
+$('d_met').onchange=$('d_iso').onchange=()=>{fillTemp();calcD()};
+['d_ib','d_ph','d_in','d_temp','d_n','d_g','d_l','d_cos','d_du'].forEach(id=>$(id).addEventListener('input',calcD));
+function i2f(typ,In){return typ==='gG'?(In<16?1.9:1.6):1.45}
+let dPick=null;
+function calcD(){
+ const Ib=num('d_ib'),ph=+$('d_ph').value,typ=$('d_typ').value,In=+$('d_in').value,iso=$('d_iso').value,met=+$('d_met').value;
+ const g=met===5,kt=(g?KT_GND:KT_AIR)[iso][$('d_temp').value]||1,n=+$('d_n').value,kg=KG[+$('d_g').value][n-1];
+ const L=num('d_l'),cs=num('d_cos'),sn=Math.sqrt(Math.max(0,1-cs*cs)),dumax=num('d_du');
+ const tbl=IZ[iso+(ph===3?3:2)],I2=i2f(typ,In)*In,ft=iso==='pvc'?1.2:1.28,X=0.08;
+ let rows='',pick=null;
+ AREAS.forEach((a,i)=>{const base=tbl[i][met];if(!base)return;
+  const iz=base*kt*kg,r=R20.Cu[i]*ft;
+  const du=(ph===3?Math.sqrt(3)*L*Ib*(r*cs+X*sn)/1000/400:2*L*Ib*(r*cs+X*sn)/1000/230)*100;
+  const okI=In<=iz&&I2<=1.45*iz,okU=du<=dumax,ok=okI&&okU&&Ib<=In;
+  if(ok&&!pick)pick={a,iz,du};
+  rows+=`<tr class="${pick&&pick.a===a?'pick':''}"><td>${String(a).replace('.',',')}</td><td>${f(iz,1)}</td><td class="${okI?'v':'x'}">${okI?'OK':'För låg'}</td><td class="${okU?'v':'x'}">${f(du,2)} %</td></tr>`});
+ dPick=pick;
+ const ibOk=Ib<=In;let h='';
+ if(!ibOk)h=`<div class="verdict bad"><div class="big">In för låg</div><p>Ib ${f(Ib,1)} A är större än In ${In} A. Välj ett större skydd.</p></div>`;
+ else if(pick)h=`<div class="verdict ok"><div style="font-size:14px">Minsta area</div><div class="big">${String(pick.a).replace('.',',')} mm² Cu</div><p>Iz ${f(pick.iz,1)} A ≥ In ${In} A, spänningsfall ${f(pick.du,2)} %.</p></div>`;
+ else h=`<div class="verdict bad"><div class="big">Ingen area räcker</div><p>Byt förläggningssätt, minska grupperingen eller dela upp lasten.</p></div>`;
+ h+=`<dl><dt>Temperaturfaktor</dt><dd>${f(kt,2)}</dd><dt>Grupperingsfaktor</dt><dd>${f(kg,2)}</dd>
+  <dt>I2 (${f(i2f(typ,In),2)} · In)</dt><dd>${f(I2,1)} A</dd><dt>Krav Iz ≥</dt><dd>${f(Math.max(In,I2/1.45),1)} A</dd></dl>
+  <h3>Alla areor</h3><div class="scroll"><table><tr><th>mm²</th><th>Iz (A)</th><th>Överlast</th><th>ΔU</th></tr>${rows}</table></div>
+  <p class="note">ΔU räknas vid driftstemperatur med reaktans 0,08 Ω/km.</p>
+  ${pick?'<button class="act" id="d_go">Kontrollera utlösning med den här kabeln</button>':''}`;
+ $('d_res').innerHTML=h;
+ const go=$('d_go');if(go)go.onclick=toUtl;
+ store.set('karlel_d',['d_ib','d_ph','d_typ','d_in','d_iso','d_met','d_temp','d_n','d_g','d_l','d_cos','d_du'].map(i=>[i,$(i).value]));
+}
+function toUtl(){if(!dPick)return;
+ $('u_typ').value=$('d_typ').value;fillIn($('u_typ').value,$('u_in'),+$('d_in').value);
+ $('u_mat').value='Cu';fillAreas();$('u_iso').value=$('d_iso').value;
+ $('u_af').value=dPick.a;$('u_ape').value=dPick.a;$('u_l').value=$('d_l').value;calcU();show('utl')}
+
+// ---------- tabeller ----------
+function drawIa(){$('iatab').innerHTML='<tr><th>In (A)</th><th>Ia 0,4 s</th><th>Ia 5 s</th></tr>'+IN_F.map(In=>`<tr><td>${In}</td>${[0,1].map(k=>`<td><input type="number" inputmode="decimal" data-in="${In}" data-k="${k}" value="${IA[In]&&IA[In][k]!=null?IA[In][k]:''}" aria-label="Ia ${In} A ${k?'5':'0,4'} s"></td>`).join('')}</tr>`).join('');
+ $('iatab').querySelectorAll('input').forEach(el=>el.oninput=()=>{const v=parseFloat(el.value);IA[el.dataset.in]=IA[el.dataset.in]||[null,null];IA[el.dataset.in][+el.dataset.k]=Number.isFinite(v)?v:null;store.set('karlel_ia',IA);calcU()})}
+$('iareset').onclick=()=>{IA=JSON.parse(JSON.stringify(IA_DEF));store.set('karlel_ia',null);drawIa();calcU()};
+
+// återställ sparade inmatningar
+function restore(key,after){const s=store.get(key);if(!s)return;s.forEach(([id,v])=>{const el=$(id);if(!el)return;
+ if(id==='u_typ'||id==='d_typ'){el.value=v;fillIn(v,$(id==='u_typ'?'u_in':'d_in'))}
+ else if(id==='u_mat'){el.value=v;fillAreas()}
+ else if(id==='d_met'||id==='d_iso'){el.value=v;fillTemp()}
+ else el.value=v})}
+restore('karlel_u');restore('karlel_d');
+drawIa();calcU();calcD();
+const st=store.get('karlel_tab');if(st)show(st);
+}
+</script>
+</body>
+</html>

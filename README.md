@@ -1,0 +1,1 @@
+Beräkning av utlösningsvilkor

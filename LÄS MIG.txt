@@ -1,0 +1,41 @@
+KARLEL – så får du en riktig Android-app via GitHub
+
+Du behöver: ett gratiskonto på github.com och en dator för uppladdningen.
+
+1. SKAPA ETT REPOSITORY
+   Logga in på github.com. Tryck "+" uppe till höger och välj "New repository".
+   Repository name: karlel
+   Välj "Public" och tryck "Create repository".
+
+2. LADDA UPP FILERNA
+   Packa upp karlel-android.zip på datorn.
+   På den nya sidan på GitHub: tryck på länken "uploading an existing file".
+   Öppna mappen karlel-android och markera ALLT som ligger i den:
+     .github   app   build.gradle   settings.gradle   gradle.properties   m.fl.
+   Dra in allt i rutan på GitHub. Dra inte in själva mappen karlel-android.
+   Vänta tills alla filer syns och tryck den gröna knappen "Commit changes".
+
+3. KONTROLLERA BYGGET
+   a) Gå till fliken "Actions" i ditt repository. Där ska "Bygg Karlel APK"
+      synas med en gul prick som blir en grön bock efter 3–6 minuter.
+      Ber GitHub dig aktivera Actions trycker du på den gröna knappen.
+   b) Är fliken Actions tom kom mappen .github inte med. Det händer på Mac,
+      där mappar som börjar med punkt är dolda (visa dem med Cmd+Shift+punkt),
+      eller så gör du så här:
+      Tryck "Add file" > "Create new file".
+      Skriv filnamnet:  .github/workflows/bygg.yml
+      Klistra in innehållet från BYGGFIL-KOPIA.txt (allt under strecket).
+      Tryck "Commit changes". Bygget startar då.
+
+4. INSTALLERA PÅ MOBILEN
+   Öppna i Chrome på mobilen:  https://github.com/DITTNAMN/karlel/releases
+   Tryck på Karlel.apk under senaste versionen för att ladda ner.
+   Öppna filen. Android frågar om Chrome får installera okända appar.
+   Tillåt det och tryck "Installera".
+   Karlel ligger nu bland dina appar och fungerar utan internet.
+
+Om bygget blir rött (misslyckas): öppna det i Actions, kopiera felmeddelandet
+och skicka det till Claude.
+
+Uppdatera appen: ändra eller ladda upp nya filer på GitHub. Ett nytt bygge
+startar automatiskt och en ny Karlel.apk dyker upp under Releases.

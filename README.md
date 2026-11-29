@@ -1,1 +1,1 @@
-Beräkning av utlösningsvilkor
+.github/workflows/bygg.yml
